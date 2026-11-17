@@ -338,20 +338,28 @@
                     if (resultInfo) {
                         // Game has a recorded result
                         // Keep visible on start page if match date or save date is within last 3 days
-                        const isRecent = dt >= recentCutoff || (resultInfo.savedDate && resultInfo.savedDate >= recentCutoff);
+                        const playedDate = resultInfo.datum || dt;
+                        const isRecent = (playedDate && playedDate >= recentCutoff && playedDate <= new Date()) || (resultInfo.savedDate && resultInfo.savedDate >= recentCutoff);
                         if (isRecent) {
                             matchedResultKeys.add(matchKey);
+                            let displayDateStr = data.date;
+                            let displayTimeStr = data.time || "12:00";
+                            if (resultInfo.datum) {
+                                const d = resultInfo.datum;
+                                displayDateStr = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+                                displayTimeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                            }
                             recentResults.push({
                                 id: doc.id,
                                 team1: data.team1,
                                 team2: data.team2,
-                                dateStr: data.date,
-                                timeStr: data.time || "12:00",
+                                dateStr: displayDateStr,
+                                timeStr: displayTimeStr,
                                 location: data.location || "",
                                 ageGroup: resolvedAge,
                                 homeLogo: homeMeta.logo,
                                 awayLogo: awayMeta.logo,
-                                dateTime: dt,
+                                dateTime: playedDate,
                                 isResult: true,
                                 result81: resultInfo.ergebnis81,
                                 result41: resultInfo.ergebnis41

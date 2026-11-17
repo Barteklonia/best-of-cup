@@ -224,7 +224,8 @@ const CANCELLED_MATCH_DATES = [
     "SG Unterrath_DSC Düsseldorf", // 12.12.2026 ist Kreisliga A; Best of Cup Hinspiel wurde bereits am 04.10.2026 ausgetragen
     "SGS Essen_SGS Essen",
     "ETB Essen_VfB Hilden", // Nicht auf fussball.de / veralteter Eintrag vom 07.11.2026
-    "SV Wersten 04_DSC Düsseldorf" // Nicht auf fussball.de / am 07.11.2026 spielten beide Teams Meisterschaftsspiele
+    "SV Wersten 04_DSC Düsseldorf", // Nicht auf fussball.de / am 07.11.2026 spielten beide Teams Meisterschaftsspiele
+    "DSC Düsseldorf_SV Wersten 04" // 06.03.2027 ist Kreisliga B; Best of Cup Hinspiel wurde bereits am 04.10.2026 ausgetragen (4:2)
 ];
 
 // Manuelle Terminierungen eintragen

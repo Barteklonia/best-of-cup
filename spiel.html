@@ -655,14 +655,14 @@
                       // Update Date/Time
                       const timeEl = document.getElementById('info-time');
 
-                      if (dateFixed) {
-                          timeEl.innerText = dateFixed;
-                      } else if (game.datum) {
+                      if (game.datum) {
                           const dateObj = game.datum.toDate ? game.datum.toDate() : new Date(game.datum);
                           const optionsDate = { year: 'numeric', month: '2-digit', day: '2-digit' };
                           const optionsTime = { hour: '2-digit', minute:'2-digit' };
                           
                           timeEl.innerText = `${dateObj.toLocaleDateString('de-DE', optionsDate)}, ${dateObj.toLocaleTimeString('de-DE', optionsTime)}`;
+                      } else if (dateFixed) {
+                          timeEl.innerText = dateFixed;
                       } else {
                           timeEl.innerText = '--.--.----, --:--';
                       }

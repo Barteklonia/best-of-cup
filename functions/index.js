@@ -154,7 +154,8 @@ const IGNORED_OR_CANCELLED_MATCH_IDS = [
     "SG Unterrath_DSC Düsseldorf",
     "SGS Essen_SGS Essen",
     "ETB Essen_VfB Hilden",
-    "SV Wersten 04_DSC Düsseldorf"
+    "SV Wersten 04_DSC Düsseldorf",
+    "DSC Düsseldorf_SV Wersten 04"
 ];
 
 exports.scrapeMatches = onSchedule({
@@ -165,6 +166,16 @@ exports.scrapeMatches = onSchedule({
 }, async (event) => {
     console.log("Starting daily fussball.de scrape...");
     
+    // Fetch already played matches from 'spiele' to prevent overwriting past matches with future league dates
+    const playedSpieleSnap = await db.collection('spiele').get();
+    const playedMatchIds = new Set();
+    playedSpieleSnap.forEach(doc => {
+        const data = doc.data();
+        if (data.heim && data.gast && (data.ergebnis81 || data.ergebnis41)) {
+            playedMatchIds.add(`${data.heim}_${data.gast}`);
+        }
+    });
+
     const { matchesFound: matches2016, matchesCancelled: cancelled2016 } = await scrapeAgeGroup(TEAMS_2016, teamKeywords2016);
     const { matchesFound: matches2014, matchesCancelled: cancelled2014 } = await scrapeAgeGroup(TEAMS_2014, teamKeywords2014);
     
@@ -179,7 +190,7 @@ exports.scrapeMatches = onSchedule({
         const t1 = getFullTeamName(match.team1, 2016);
         const t2 = getFullTeamName(match.team2, 2016);
         const matchId = `${t1}_${t2}`;
-        if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId)) continue;
+        if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId) || playedMatchIds.has(matchId)) continue;
         
         const ref = db.collection('match_dates').doc(matchId);
         batch.set(ref, {
@@ -205,7 +216,7 @@ exports.scrapeMatches = onSchedule({
         const t1 = getFullTeamName(match.team1, 2014);
         const t2 = getFullTeamName(match.team2, 2014);
         const matchId = `${t1}_${t2}`;
-        if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId)) continue;
+        if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId) || playedMatchIds.has(matchId)) continue;
         
         const ref = db.collection('match_dates').doc(matchId);
         batch.set(ref, {

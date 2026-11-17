@@ -114,6 +114,16 @@
             <h1 style="text-align: center; margin-bottom: 40px;">Logbuch (Changelog)</h1>
 
             <div class="log-entry">
+                <div class="log-date">17. November 2026</div>
+                <h3 class="log-title">Schutzlogik f&uuml;r bereits gespielte Partien &amp; Termin-Bereinigung DSC D&uuml;sseldorf vs. SV Wersten 04</h3>
+                <ul class="log-list">
+                    <li><strong>Dauerhafte Termin-Bereinigung (<code>js/config.js</code>, <code>functions/index.js</code>):</strong> Ein von <em>fussball.de</em> t&auml;glich nachts automatisch gescraptes, externes Kreisliga-B-Spiel am 06.03.2027 (<em>DSC 99 II vs. SV Wersten 04</em>) hatte die bereits am 04.10.2026 regul&auml;r ausgetragene Best-of-Cup-Partie (4:2) wiederholt mit dem zuk&uuml;nftigen Kreisliga-Datum &uuml;berschrieben. Die Paarung <code>DSC D&uuml;sseldorf_SV Wersten 04</code> wurde in <code>CANCELLED_MATCH_DATES</code> und <code>IGNORED_OR_CANCELLED_MATCH_IDS</code> aufgenommen und das fehlerhafte Dokument sofort aus Firestore entfernt.</li>
+                    <li><strong>Automatischer &Uuml;berschreib-Schutz in Cloud Functions (<code>functions/index.js</code>):</strong> Der n&auml;chtliche Scraper pr&uuml;ft nun vor jedem Schreibvorgang die Collection <code>spiele</code>. Sobald f&uuml;r eine Spielpaarung bereits ein offizielles Ergebnis vorliegt, wird diese niemals mehr durch externe Termine von fussball.de &uuml;berschrieben.</li>
+                    <li><strong>Konsistente Spielzeit-Anzeige (<code>spiel.html</code>, <code>index.html</code>):</strong> In der Spielbericht-Detailansicht (<code>spiel.html</code>) und auf der Startseite (<code>index.html</code>) hat bei beendeten Spielen das tats&auml;chlich eingetragene Spieldatum (<code>datum</code>) stets absolute Priorit&auml;t vor m&ouml;glichen zuk&uuml;nftigen Kalenderdaten. Zudem werden zuk&uuml;nftige Termine in <code>index.html</code> niemals f&auml;lschlicherweise in den &bdquo;Letzte 3 Tage&ldquo;-Ergebnisblock &uuml;bernommen.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
                 <div class="log-date">9. November 2026</div>
                 <h3 class="log-title">Ergebnis-Persistenz auf der Startseite (3 Tage) &amp; Spielplan-Bereinigung</h3>
                 <ul class="log-list">
