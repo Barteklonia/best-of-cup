@@ -28,6 +28,34 @@ const TEAMS_2014 = [
 const teamKeywords2016 = ['Meerbusch', 'Dönberg', 'Velbert', 'Vorst', 'Essen', 'DSC 99', 'Hilden', 'Duisburg', 'Baumberg'];
 const teamKeywords2014 = ['Vorst', 'DSC 99', 'Unterrath', 'Wersten 04', 'Straelen', 'Schönebeck', 'Essen'];
 
+function isOfficialLeagueOrCup(text) {
+    if (!text) return false;
+    const lower = text.toLowerCase();
+    return lower.includes('kreisliga') ||
+           lower.includes('kreisklasse') ||
+           lower.includes('leistungsklasse') ||
+           lower.includes('bezirksliga') ||
+           lower.includes('niederrheinliga') ||
+           lower.includes('meisterschaft') ||
+           lower.includes('pokal') ||
+           lower.includes('kreispokal') ||
+           lower.includes('verbandspokal') ||
+           lower.includes('me |') ||
+           lower.includes('po |');
+}
+
+function isFreundschaftsspiel(text) {
+    if (!text) return false;
+    const lower = text.toLowerCase();
+    return lower.includes('freundschaft') ||
+           lower.includes('kreis-fs') ||
+           lower.includes('bezirks-fs') ||
+           lower.includes('verbands-fs') ||
+           lower.includes('landes-fs') ||
+           lower.includes(' fs ') ||
+           lower.includes('fs |');
+}
+
 async function fetchMatchplan(teamId) {
     try {
         const res = await fetch(`https://www.fussball.de/ajax.team.matchplan/-/mode/PAGE/team-id/${teamId}`);
@@ -48,6 +76,7 @@ async function scrapeAgeGroup(teams, keywords) {
         
         let currentDate = '';
         let currentTime = '';
+        let currentCompetition = '';
         
         for (let i = 1; i < rows.length; i++) {
             const row = rows[i];
@@ -60,7 +89,13 @@ async function scrapeAgeGroup(teams, keywords) {
                     const timeMatch = text.match(/(\d{2}:\d{2})/);
                     if (dateMatch) currentDate = dateMatch[1];
                     if (timeMatch) currentTime = timeMatch[1];
+                    currentCompetition = text.includes('|') ? text.split('|')[1].trim() : '';
                 }
+            }
+
+            if (row.includes('row-competition hidden-small')) {
+                const compClean = row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                if (compClean) currentCompetition += ' ' + compClean;
             }
             
             const isCancelled = row.includes('info-text">Absetzung') || row.includes('info-text">Abgesagt') || row.includes('Absetzung') || row.includes('Abgesagt');
@@ -85,7 +120,10 @@ async function scrapeAgeGroup(teams, keywords) {
                     let team2 = keywords.find(k => htmlGastName.includes(k)) || matchedKeywords[1];
                     
                     if (isCancelled) {
-                        matchesCancelled.push({ team1, team2 });
+                        // Only register cancellations for actual friendly matches (not official league/cup games)
+                        if (!isOfficialLeagueOrCup(currentCompetition)) {
+                            matchesCancelled.push({ team1, team2 });
+                        }
                         continue;
                     }
                     
@@ -101,6 +139,18 @@ async function scrapeAgeGroup(teams, keywords) {
                                 try {
                                     const detailRes = await fetch(link);
                                     const detailHtml = await detailRes.text();
+
+                                    const titleMatch = detailHtml.match(/<title>([^<]+)<\/title>/);
+                                    const detailTitle = titleMatch ? titleMatch[1] : "";
+                                    const combinedComp = `${currentCompetition} ${detailTitle}`;
+
+                                    // Best of Cup matches are strictly registered as Freundschaftsspiele (FS).
+                                    // Ignore all official league matches (Kreisliga, Kreisklasse, Meisterschaft) or cup matches (Kreispokal, Pokal)!
+                                    if (isOfficialLeagueOrCup(combinedComp) || !isFreundschaftsspiel(combinedComp)) {
+                                        console.log(`Skipping non-cup match: ${team1} vs ${team2} (${combinedComp})`);
+                                        continue;
+                                    }
+
                                     const locMatch = detailHtml.match(/class="location"[^>]*>\s*([^<]+)\s*</);
                                     const location = locMatch ? locMatch[1].trim() : "";
                                     
