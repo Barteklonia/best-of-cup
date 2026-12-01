@@ -25,9 +25,6 @@ const TEAMS_2014 = [
     { id: '011MICSVKS000000VTVG0001VTR8C1K7', name: 'SGS Essen' }
 ];
 
-const teamKeywords2016 = ['Meerbusch', 'Dönberg', 'Velbert', 'Vorst', 'Essen', 'DSC 99', 'Hilden', 'Duisburg', 'Baumberg'];
-const teamKeywords2014 = ['Vorst', 'DSC 99', 'Unterrath', 'Wersten 04', 'Straelen', 'Schönebeck', 'Essen'];
-
 function isOfficialLeagueOrCup(text) {
     if (!text) return false;
     const lower = text.toLowerCase();
@@ -66,9 +63,10 @@ async function fetchMatchplan(teamId) {
     }
 }
 
-async function scrapeAgeGroup(teams, keywords) {
+async function scrapeAgeGroup(teams) {
     const matchesFound = [];
     const matchesCancelled = [];
+    const idToName = new Map(teams.map(t => [t.id, t.name]));
     
     for (const team of teams) {
         const html = await fetchMatchplan(team.id);
@@ -100,25 +98,13 @@ async function scrapeAgeGroup(teams, keywords) {
             
             const isCancelled = row.includes('info-text">Absetzung') || row.includes('info-text">Abgesagt') || row.includes('Absetzung') || row.includes('Abgesagt');
             
-            let matchedKeywords = [];
-            let keywordPositions = [];
-            for (const keyword of keywords) {
-                const idx = row.indexOf(keyword);
-                if (idx !== -1) {
-                    keywordPositions.push({ keyword, idx });
-                }
-            }
-            keywordPositions.sort((a, b) => a.idx - b.idx);
-            matchedKeywords = keywordPositions.map(kp => kp.keyword);
-            
-            if (matchedKeywords.length >= 2) {
-                const nameMatches = [...row.matchAll(/class="club-name">\s*([^<]+)\s*</g)];
-                if (nameMatches.length >= 2) {
-                    let htmlHeimName = nameMatches[0][1].trim();
-                    let htmlGastName = nameMatches[1][1].trim();
-                    let team1 = keywords.find(k => htmlHeimName.includes(k)) || matchedKeywords[0];
-                    let team2 = keywords.find(k => htmlGastName.includes(k)) || matchedKeywords[1];
-                    
+            // Match strictly by exact fussball.de team-id to avoid false positives (e.g. "Rot-Weiss Essen" matching "Essen")
+            const teamIds = [...row.matchAll(/team-id\/([A-Z0-9]+)/g)].map(m => m[1]);
+            if (teamIds.length >= 2) {
+                const team1 = idToName.get(teamIds[0]);
+                const team2 = idToName.get(teamIds[1]);
+
+                if (team1 && team2 && team1 !== team2) {
                     if (isCancelled) {
                         // Only register cancellations for actual friendly matches (not official league/cup games)
                         if (!isOfficialLeagueOrCup(currentCompetition)) {
@@ -226,8 +212,8 @@ exports.scrapeMatches = onSchedule({
         }
     });
 
-    const { matchesFound: matches2016, matchesCancelled: cancelled2016 } = await scrapeAgeGroup(TEAMS_2016, teamKeywords2016);
-    const { matchesFound: matches2014, matchesCancelled: cancelled2014 } = await scrapeAgeGroup(TEAMS_2014, teamKeywords2014);
+    const { matchesFound: matches2016, matchesCancelled: cancelled2016 } = await scrapeAgeGroup(TEAMS_2016);
+    const { matchesFound: matches2014, matchesCancelled: cancelled2014 } = await scrapeAgeGroup(TEAMS_2014);
     
     const batch = db.batch();
 
@@ -237,8 +223,8 @@ exports.scrapeMatches = onSchedule({
     }
     
     for (const match of matches2016) {
-        const t1 = getFullTeamName(match.team1, 2016);
-        const t2 = getFullTeamName(match.team2, 2016);
+        const t1 = match.team1;
+        const t2 = match.team2;
         const matchId = `${t1}_${t2}`;
         if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId) || playedMatchIds.has(matchId)) continue;
         
@@ -255,16 +241,14 @@ exports.scrapeMatches = onSchedule({
     }
     
     for (const match of cancelled2016) {
-        const t1 = getFullTeamName(match.team1, 2016);
-        const t2 = getFullTeamName(match.team2, 2016);
-        const matchId = `${t1}_${t2}`;
+        const matchId = `${match.team1}_${match.team2}`;
         const ref = db.collection('match_dates').doc(matchId);
         batch.delete(ref);
     }
     
     for (const match of matches2014) {
-        const t1 = getFullTeamName(match.team1, 2014);
-        const t2 = getFullTeamName(match.team2, 2014);
+        const t1 = match.team1;
+        const t2 = match.team2;
         const matchId = `${t1}_${t2}`;
         if (IGNORED_OR_CANCELLED_MATCH_IDS.includes(matchId) || playedMatchIds.has(matchId)) continue;
         
@@ -281,9 +265,7 @@ exports.scrapeMatches = onSchedule({
     }
     
     for (const match of cancelled2014) {
-        const t1 = getFullTeamName(match.team1, 2014);
-        const t2 = getFullTeamName(match.team2, 2014);
-        const matchId = `${t1}_${t2}`;
+        const matchId = `${match.team1}_${match.team2}`;
         const ref = db.collection('match_dates').doc(matchId);
         batch.delete(ref);
     }

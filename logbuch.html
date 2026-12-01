@@ -115,8 +115,9 @@
 
             <div class="log-entry">
                 <div class="log-date">1. Dezember 2026</div>
-                <h3 class="log-title">TWIN GAMES Remis-Logik (1:1) im Admin-Bereich korrigiert</h3>
+                <h3 class="log-title">Exakte Team-ID-Erkennung im Scraper &amp; TWIN GAMES Remis-Logik (1:1)</h3>
                 <ul class="log-list">
+                    <li><strong>Exaktes Team-ID-Matching im Cloud-Scraper (<code>functions/index.js</code>):</strong> Der Scraper identifiziert Mannschaften auf <em>fussball.de</em> nun direkt &uuml;ber ihre eindeutige <code>team-id</code> statt &uuml;ber unscharfe Namens-Stichworte wie &bdquo;Essen&ldquo;. Dadurch werden Verwechslungen mit anderen Vereinen (z.&nbsp;B. ein Bezirksfreundschaftsspiel von <em>Rot-Weiss Essen</em> gegen <em>SF Vorst</em> am 28.11.2026, das f&auml;lschlicherweise als <em>SGS Essen vs. SF Vorst</em> gespeichert wurde) vollst&auml;ndig ausgeschlossen. Der fehlerhafte Eintrag wurde aus Firestore entfernt.</li>
                     <li><strong>Korrekte Summen- &amp; Remis-Pr&uuml;fung (<code>admin.html</code>):</strong> Bei den 8 Einzelspielen der <em>TWIN GAMES</em> wird jedes Unentschieden als <code>1:1</code> gewertet (beide Teams erhalten je 1 Punkt). Damit sind Gesamtergebnisse bis <code>8:8</code> (Summe bis 16, z.&nbsp;B. <code>8:4</code> bei 4 Siegen und 4 Unentschieden) regul&auml;r m&ouml;glich.</li>
                     <li><strong>Live-Aufschl&uuml;sselung unter der Eingabe:</strong> Die Hinweiszeile berechnet nun automatisch die Anzahl der Unentschieden sowie die reinen Siege (z.&nbsp;B. <code>8 von 8 Spielen (4&times; Remis = 1:1 &middot; 4:0 Siege)</code>) und pr&uuml;ft statt auf <code>Summe &le; 8</code> korrekt auf maximal <code>8</code> Punkte pro Team sowie eine Mindestsumme von <code>8</code>.</li>
                 </ul>
