@@ -114,6 +114,15 @@
             <h1 style="text-align: center; margin-bottom: 40px;">Logbuch (Changelog)</h1>
 
             <div class="log-entry">
+                <div class="log-date">1. Dezember 2026</div>
+                <h3 class="log-title">TWIN GAMES Remis-Logik (1:1) im Admin-Bereich korrigiert</h3>
+                <ul class="log-list">
+                    <li><strong>Korrekte Summen- &amp; Remis-Pr&uuml;fung (<code>admin.html</code>):</strong> Bei den 8 Einzelspielen der <em>TWIN GAMES</em> wird jedes Unentschieden als <code>1:1</code> gewertet (beide Teams erhalten je 1 Punkt). Damit sind Gesamtergebnisse bis <code>8:8</code> (Summe bis 16, z.&nbsp;B. <code>8:4</code> bei 4 Siegen und 4 Unentschieden) regul&auml;r m&ouml;glich.</li>
+                    <li><strong>Live-Aufschl&uuml;sselung unter der Eingabe:</strong> Die Hinweiszeile berechnet nun automatisch die Anzahl der Unentschieden sowie die reinen Siege (z.&nbsp;B. <code>8 von 8 Spielen (4&times; Remis = 1:1 &middot; 4:0 Siege)</code>) und pr&uuml;ft statt auf <code>Summe &le; 8</code> korrekt auf maximal <code>8</code> Punkte pro Team sowie eine Mindestsumme von <code>8</code>.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
                 <div class="log-date">17. November 2026</div>
                 <h3 class="log-title">Wettbewerbs-Filter (Nur Freundschaftsspiele) &amp; Schutzlogik f&uuml;r gespielte Partien</h3>
                 <ul class="log-list">

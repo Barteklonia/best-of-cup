@@ -1056,7 +1056,7 @@
                     <div class="score-card">
                         <div class="score-card-header">
                             <span class="score-card-title" id="label-part2">Teil 2: TWIN GAMES</span>
-                            <span class="score-card-sub">Anzahl Siege</span>
+                            <span class="score-card-sub">Sieg = 1:0 &middot; Remis = 1:1</span>
                         </div>
                         <div class="score-input-row">
                             <div class="score-team-box">
@@ -1078,7 +1078,7 @@
                             </div>
                         </div>
                         <div id="tg-sum-hint" class="score-hint">
-                            8 Einzelspiele (z.&nbsp;B. 5:3 oder 4:4)
+                            8 Einzelspiele (Sieg = 1:0, Remis = 1:1, z.&nbsp;B. 5:3 oder 8:4)
                         </div>
                     </div>
 
@@ -1458,14 +1458,21 @@
             const hint = document.getElementById('tg-sum-hint');
             if (!hint) return;
 
-            if (sum === 8) {
-                hint.innerHTML = `<span style="color:#000000; font-weight:700;">Summe: ${sum} von 8 Spielen</span>`;
+            if (h > 8 || a > 8) {
+                hint.innerHTML = `<span style="color:#c53030; font-weight:700;">Ung&uuml;ltig: Maximal 8 Punkte pro Team bei 8 Spielen</span>`;
             } else if (sum === 0) {
-                hint.innerHTML = `8 Einzelspiele (z.&nbsp;B. 5:3 oder 4:4)`;
+                hint.innerHTML = `8 Einzelspiele (Sieg = 1:0, Remis = 1:1, z.&nbsp;B. 5:3 oder 8:4)`;
             } else if (sum < 8) {
-                hint.innerHTML = `Summe: ${sum} von 8 Spielen (${8 - sum} offen/Remis)`;
+                hint.innerHTML = `Summe: ${sum} (mind. 8 bei 8 Spielen, noch ${8 - sum} offen)`;
             } else {
-                hint.innerHTML = `<span style="color:#c53030; font-weight:700;">Summe: ${sum} Spiele (mehr als 8)</span>`;
+                const remis = sum - 8;
+                const winsH = 8 - a;
+                const winsA = 8 - h;
+                if (remis === 0) {
+                    hint.innerHTML = `<span style="color:#000000; font-weight:700;">8 von 8 Spielen (ohne Remis)</span>`;
+                } else {
+                    hint.innerHTML = `<span style="color:#000000; font-weight:700;">8 von 8 Spielen (${remis}&times; Remis = 1:1 &middot; ${winsH}:${winsA} Siege)</span>`;
+                }
             }
         }
 
@@ -1711,6 +1718,10 @@
             }
             if (h41 === 0 && a41 === 0) {
                 showToast("Fehler: Ein 0:0 ist bei 8 TWIN GAMES Spielen nicht möglich.");
+                return;
+            }
+            if (h41 > 8 || a41 > 8) {
+                showToast("Fehler: Bei 8 TWIN GAMES Spielen sind maximal 8 Punkte pro Team möglich.");
                 return;
             }
 
